@@ -1,9 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import db from '@/lib/db';
 
+interface Todo {
+  id: number;
+  title: string;
+  description?: string;
+  completed: number;
+  priority: string;
+  due_date?: string;
+  project_id?: number;
+}
+
 export async function GET() {
   try {
-    const todos = db.prepare('SELECT * FROM todos ORDER BY due_date ASC, created_at DESC').all();
+    const todos = db.prepare('SELECT * FROM todos ORDER BY due_date ASC, created_at DESC').all() as Todo[];
     return NextResponse.json(todos);
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch todos' }, { status: 500 });
@@ -20,7 +30,7 @@ export async function POST(request: NextRequest) {
       VALUES (?, ?, ?, ?, ?)
     `).run(title, description, priority || 'medium', due_date, project_id);
 
-    const newTodo = db.prepare('SELECT * FROM todos WHERE id = ?').get(result.lastInsertRowid);
+    const newTodo = db.prepare('SELECT * FROM todos WHERE id = ?').get(result.lastInsertRowid) as Todo;
     return NextResponse.json(newTodo, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to create todo' }, { status: 500 });
@@ -38,7 +48,7 @@ export async function PUT(request: NextRequest) {
       WHERE id = ?
     `).run(title, description, completed, priority, due_date, project_id, id);
 
-    const updatedTodo = db.prepare('SELECT * FROM todos WHERE id = ?').get(id);
+    const updatedTodo = db.prepare('SELECT * FROM todos WHERE id = ?').get(id) as Todo;
     return NextResponse.json(updatedTodo);
   } catch (error) {
     return NextResponse.json({ error: 'Failed to update todo' }, { status: 500 });

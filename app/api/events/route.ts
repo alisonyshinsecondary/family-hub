@@ -1,9 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import db from '@/lib/db';
 
+interface Event {
+  id: number;
+  title: string;
+  description?: string;
+  start_date: string;
+  end_date?: string;
+  all_day: number;
+  location?: string;
+  color: string;
+}
+
 export async function GET() {
   try {
-    const events = db.prepare('SELECT * FROM events ORDER BY start_date DESC').all();
+    const events = db.prepare('SELECT * FROM events ORDER BY start_date DESC').all() as Event[];
     return NextResponse.json(events);
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch events' }, { status: 500 });
@@ -20,7 +31,7 @@ export async function POST(request: NextRequest) {
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `).run(title, description, start_date, end_date, all_day || 0, location, color || '#3b82f6');
 
-    const newEvent = db.prepare('SELECT * FROM events WHERE id = ?').get(result.lastInsertRowid);
+    const newEvent = db.prepare('SELECT * FROM events WHERE id = ?').get(result.lastInsertRowid) as Event;
     return NextResponse.json(newEvent, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to create event' }, { status: 500 });
@@ -38,7 +49,7 @@ export async function PUT(request: NextRequest) {
       WHERE id = ?
     `).run(title, description, start_date, end_date, all_day, location, color, id);
 
-    const updatedEvent = db.prepare('SELECT * FROM events WHERE id = ?').get(id);
+    const updatedEvent = db.prepare('SELECT * FROM events WHERE id = ?').get(id) as Event;
     return NextResponse.json(updatedEvent);
   } catch (error) {
     return NextResponse.json({ error: 'Failed to update event' }, { status: 500 });

@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import db from '@/lib/db';
 
+interface ProjectNote {
+  id: number;
+  project_id: number;
+  content: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -15,7 +23,7 @@ export async function POST(request: NextRequest) {
       VALUES (?, ?)
     `).run(project_id, content);
 
-    const newNote = db.prepare('SELECT * FROM project_notes WHERE id = ?').get(result.lastInsertRowid);
+    const newNote = db.prepare('SELECT * FROM project_notes WHERE id = ?').get(result.lastInsertRowid) as ProjectNote;
     return NextResponse.json(newNote, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to create note' }, { status: 500 });
@@ -37,7 +45,7 @@ export async function PUT(request: NextRequest) {
       WHERE id = ?
     `).run(content, id);
 
-    const updatedNote = db.prepare('SELECT * FROM project_notes WHERE id = ?').get(id);
+    const updatedNote = db.prepare('SELECT * FROM project_notes WHERE id = ?').get(id) as ProjectNote;
     return NextResponse.json(updatedNote);
   } catch (error) {
     return NextResponse.json({ error: 'Failed to update note' }, { status: 500 });

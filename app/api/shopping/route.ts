@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import db from '@/lib/db';
 
+interface ShoppingItem {
+  id: number;
+  name: string;
+  category: string;
+  quantity?: string;
+  checked: number;
+  notes?: string;
+}
+
 export async function GET() {
   try {
-    const items = db.prepare('SELECT * FROM shopping_items ORDER BY category, name').all();
+    const items = db.prepare('SELECT * FROM shopping_items ORDER BY category, name').all() as ShoppingItem[];
     return NextResponse.json(items);
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch shopping items' }, { status: 500 });
@@ -20,7 +29,7 @@ export async function POST(request: NextRequest) {
       VALUES (?, ?, ?, ?)
     `).run(name, category || 'general', quantity, notes);
 
-    const newItem = db.prepare('SELECT * FROM shopping_items WHERE id = ?').get(result.lastInsertRowid);
+    const newItem = db.prepare('SELECT * FROM shopping_items WHERE id = ?').get(result.lastInsertRowid) as ShoppingItem;
     return NextResponse.json(newItem, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to create shopping item' }, { status: 500 });
@@ -38,7 +47,7 @@ export async function PUT(request: NextRequest) {
       WHERE id = ?
     `).run(name, category, quantity, checked, notes, id);
 
-    const updatedItem = db.prepare('SELECT * FROM shopping_items WHERE id = ?').get(id);
+    const updatedItem = db.prepare('SELECT * FROM shopping_items WHERE id = ?').get(id) as ShoppingItem;
     return NextResponse.json(updatedItem);
   } catch (error) {
     return NextResponse.json({ error: 'Failed to update shopping item' }, { status: 500 });
